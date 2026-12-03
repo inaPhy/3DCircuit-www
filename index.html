@@ -308,7 +308,7 @@
 
             <div class="settings-app-info">
                 <a href="./manual/" target="_blank" rel="noopener">マニュアルを開く</a>
-                <p>Version <span data-app-version>3.02</span></p>
+                <p>Version <span data-app-version>3.03</span></p>
                 <p>&copy; 2026 Atsushi Inagaki.</p>
             </div>
         </div>
@@ -344,12 +344,19 @@
                     <!-- 速度 -->
                     <div style="display:flex; align-items:center; gap:8px;">
                         <span class="slider-label"
-                            style="color:var(--text-primary); font-size:12px; font-weight:bold;">stop</span>
+                            style="color:var(--text-primary); font-size:12px; font-weight:bold;">slow</span>
                         <div class="time-scale-box" style="position:relative; width:120px; height:45px; display:flex; align-items:center;">
                             <span id="time-scale-val"
                                 style="position:absolute; top:-8px; left:10%; transform:translateX(-50%); font-size:11px; font-weight:bold; color:var(--text-primary); pointer-events:none; white-space:nowrap; background:rgba(255,255,255,0.8); padding:0 3px; border-radius:3px; color:#000; z-index:20;">0.10x</span>
-                            <input type="range" id="time-scale-slider" min="0" max="1.0" step="0.05" value="0.1"
-                                style="width:100%; margin:0; margin-top:15px; z-index:10;" class="custom-slider">
+                            <input type="range" id="time-scale-slider" min="0.05" max="1.0" step="0.05" value="0.1"
+                                style="width:100%; margin:0; margin-top:15px; z-index:10;" class="custom-slider"
+                                title="ダブルクリックで一時停止・再開">
+                            <!-- つまみの時計（再生中は長針が回る。ダブルクリックで一時停止） -->
+                            <svg id="time-scale-clock" class="time-scale-clock" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle class="clock-face" cx="12" cy="12" r="10"></circle>
+                                <line id="time-scale-clock-short-hand" class="clock-hand" x1="12" y1="12" x2="12" y2="8"></line>
+                                <line id="time-scale-clock-hand" class="clock-hand" x1="12" y1="12" x2="12" y2="6"></line>
+                            </svg>
                         </div>
                         <span class="slider-label"
                             style="color:var(--text-primary); font-size:12px; font-weight:bold;">fast</span>
@@ -797,12 +804,21 @@
         </div>
 
         <!-- 結果表示エリア: 横長画面では横並び、縦長画面では縦並び -->
-        <div id="results-dock" class="results-dock graph-mode-v">
+        <div id="results-dock" class="results-dock graph-mode-v dock-column">
         <!-- 結果一覧パネル -->
         <div id="results-panel" class="results-panel">
+            <div class="panel-resize-handle" title="ドラッグで横幅を変える" aria-hidden="true"></div>
             <div id="results-panel-header"
                 style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:5px; margin-bottom:10px; cursor:move;">
                 <h4 style="margin:0; pointer-events:none;">解析結果</h4>
+                <div class="dock-layout-btns" role="group" aria-label="並べ方">
+                    <button type="button" data-dock-layout="column" title="縦に並べる（右側）" aria-label="縦に並べる">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="4" rx="0.5"/><rect x="4" y="6" width="8" height="4" rx="0.5"/><rect x="4" y="11" width="8" height="4" rx="0.5"/></svg>
+                    </button>
+                    <button type="button" data-dock-layout="row" title="横に並べる（下側）" aria-label="横に並べる">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="4" width="4" height="8" rx="0.5"/><rect x="6" y="4" width="4" height="8" rx="0.5"/><rect x="11" y="4" width="4" height="8" rx="0.5"/></svg>
+                    </button>
+                </div>
                 <span id="close-results-btn"
                     style="cursor:pointer; font-size:20px; font-weight:bold; color:#333333; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; background-color: rgba(0,0,0,0.1); border-radius: 50%; line-height:1;">&times;</span>
             </div>
@@ -820,6 +836,7 @@
 
         <!-- 電圧グラフパネル -->
         <div id="voltage-graph-panel" class="results-panel">
+            <div class="panel-resize-handle" title="ドラッグで横幅を変える" aria-hidden="true"></div>
             <div id="voltage-graph-header"
                 style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:5px; margin-bottom:10px; cursor:move;">
                 <h4 id="voltage-graph-title" style="margin:0; pointer-events:none; font-size: 14px; color:#fab005;">電圧波形
@@ -827,6 +844,14 @@
                 <div class="graph-mode-toggle" role="group" aria-label="表示するグラフ">
                     <button type="button" data-graph-mode="v">電圧</button>
                     <button type="button" data-graph-mode="i">電流</button>
+                </div>
+                <div class="dock-layout-btns" role="group" aria-label="並べ方">
+                    <button type="button" data-dock-layout="column" title="縦に並べる（右側）" aria-label="縦に並べる">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="4" rx="0.5"/><rect x="4" y="6" width="8" height="4" rx="0.5"/><rect x="4" y="11" width="8" height="4" rx="0.5"/></svg>
+                    </button>
+                    <button type="button" data-dock-layout="row" title="横に並べる（下側）" aria-label="横に並べる">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="4" width="4" height="8" rx="0.5"/><rect x="6" y="4" width="4" height="8" rx="0.5"/><rect x="11" y="4" width="4" height="8" rx="0.5"/></svg>
+                    </button>
                 </div>
                 <span id="close-voltage-graph-btn"
                     style="cursor:pointer; font-size:20px; font-weight:bold; color:#333333; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background-color: rgba(0,0,0,0.1); border-radius: 50%; line-height:1;">&times;</span>
@@ -850,6 +875,7 @@
 
         <!-- 電流グラフパネル -->
         <div id="current-graph-panel" class="results-panel">
+            <div class="panel-resize-handle" title="ドラッグで横幅を変える" aria-hidden="true"></div>
             <div id="current-graph-header"
                 style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:5px; margin-bottom:10px; cursor:move;">
                 <h4 id="current-graph-title" style="margin:0; pointer-events:none; font-size: 14px; color:#4dabf7;">電流波形
@@ -857,6 +883,14 @@
                 <div class="graph-mode-toggle" role="group" aria-label="表示するグラフ">
                     <button type="button" data-graph-mode="v">電圧</button>
                     <button type="button" data-graph-mode="i">電流</button>
+                </div>
+                <div class="dock-layout-btns" role="group" aria-label="並べ方">
+                    <button type="button" data-dock-layout="column" title="縦に並べる（右側）" aria-label="縦に並べる">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="4" rx="0.5"/><rect x="4" y="6" width="8" height="4" rx="0.5"/><rect x="4" y="11" width="8" height="4" rx="0.5"/></svg>
+                    </button>
+                    <button type="button" data-dock-layout="row" title="横に並べる（下側）" aria-label="横に並べる">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="4" width="4" height="8" rx="0.5"/><rect x="6" y="4" width="4" height="8" rx="0.5"/><rect x="11" y="4" width="4" height="8" rx="0.5"/></svg>
+                    </button>
                 </div>
                 <span id="close-current-graph-btn"
                     style="cursor:pointer; font-size:20px; font-weight:bold; color:#333333; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background-color: rgba(0,0,0,0.1); border-radius: 50%; line-height:1;">&times;</span>

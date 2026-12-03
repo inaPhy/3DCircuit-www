@@ -402,27 +402,137 @@ const bringToFront = (panel) => {
 
 // 結果表示エリアから取り出して、ドラッグで自由に動かせる状態にする
 const GRAPH_PANEL_IDS = ['voltage-graph-panel', 'current-graph-panel'];
+const DOCK_PANEL_IDS = ['results-panel', ...GRAPH_PANEL_IDS];
+let dockLayout = 'column'; // 'column' = 右側に縦並び（PCの初期値）、'row' = 下側に横並び
+
 function undockPanel(panel) {
     if (panel.classList.contains('floating')) return;
     const rect = panel.getBoundingClientRect();
     let width = rect.width;
-    // 電圧と電流のグラフは、縦に並べて位相を比べられるよう、取り出したときの横幅をそろえる
-    if (GRAPH_PANEL_IDS.includes(panel.id)) {
-        const other = document.getElementById(GRAPH_PANEL_IDS.find(id => id !== panel.id));
-        if (other && other.classList.contains('floating') && other.style.width) {
-            width = parseFloat(other.style.width);
-        }
-    }
+    // 3つのウインドウは横幅を連動させる。ほかに取り出したウインドウがあれば、その幅にそろえる
+    const otherFloating = DOCK_PANEL_IDS.map(id => document.getElementById(id))
+        .find(p => p && p !== panel && p.classList.contains('floating') && p.style.width);
+    if (otherFloating) width = parseFloat(otherFloating.style.width);
     panel.classList.add('floating');
     panel.style.left = `${rect.left}px`;
     panel.style.top = `${rect.top}px`;
     panel.style.width = `${width}px`;
+    updateDockLayoutButtons();
 }
 
 // 閉じたパネルは次に開くとき結果表示エリアに戻す
 function redockPanel(panel) {
     panel.classList.remove('floating');
     ['left', 'top', 'right', 'width'].forEach(prop => { panel.style[prop] = ''; });
+    applyDockWidths();
+    updateDockLayoutButtons();
+}
+
+// PC画面（スマホの縦画面・横画面以外）かどうか
+function isPcLayout() {
+    return !window.matchMedia('(orientation: portrait)').matches &&
+        !window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+}
+
+// PC画面で変えた横幅（解析結果・電圧・電流の3つで共通）。null は既定の大きさ
+let dockWidth = null;
+const PANEL_MIN_WIDTH = 260;
+// 結果表示エリアに入っているパネルに横幅を当てる（スマホ画面では当てない）
+function applyDockWidths() {
+    const w = isPcLayout() ? dockWidth : null;
+    DOCK_PANEL_IDS.forEach(id => {
+        const panel = document.getElementById(id);
+        if (!panel || panel.classList.contains('floating')) return;
+        panel.style.width = w ? `${w}px` : '';
+        panel.classList.toggle('has-width', !!w);
+    });
+}
+window.addEventListener('resize', applyDockWidths);
+
+// 並べ方ボタンの絵と状態。開いているウインドウの数だけ□を描く（2つなら「日」、3つなら「目」）
+function dockLayoutIconSvg(mode, count) {
+    const n = Math.max(1, Math.min(3, count));
+    const gap = 1;
+    const size = (14 - gap * (n - 1)) / n;
+    let rects = '';
+    for (let k = 0; k < n; k++) {
+        const pos = 1 + k * (size + gap);
+        rects += mode === 'column'
+            ? `<rect x="4" y="${pos}" width="8" height="${size}" rx="0.5"/>`
+            : `<rect x="${pos}" y="4" width="${size}" height="8" rx="0.5"/>`;
+    }
+    return `<svg viewBox="0 0 16 16" aria-hidden="true">${rects}</svg>`;
+}
+function updateDockLayoutButtons() {
+    const panels = DOCK_PANEL_IDS.map(id => document.getElementById(id)).filter(Boolean);
+    const openCount = panels.filter(p => p.classList.contains('show')).length;
+    // ウインドウを自由に動かしているときは、どちらのボタンも選択中にしない
+    const anyFloating = panels.some(p => p.classList.contains('floating'));
+    document.querySelectorAll('.dock-layout-btns button').forEach(btn => {
+        const mode = btn.dataset.dockLayout;
+        const key = `${mode}:${openCount}`;
+        if (btn.dataset.iconKey !== key) {
+            btn.innerHTML = dockLayoutIconSvg(mode, openCount);
+            btn.dataset.iconKey = key;
+        }
+        const on = !anyFloating && mode === dockLayout;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+}
+
+// 並べ方を変える。取り出していたウインドウも戻し、大きさは既定に戻す
+function setDockLayout(mode) {
+    const dock = document.getElementById('results-dock');
+    if (!dock) return;
+    dockLayout = mode;
+    dockWidth = null;
+    dock.classList.toggle('dock-column', mode === 'column');
+    dock.querySelectorAll('.results-panel.floating').forEach(panel => redockPanel(panel));
+    applyDockWidths();
+    updateDockLayoutButtons();
+    if (typeof redrawGraphs === 'function') redrawGraphs();
+}
+
+// パネルの左端をドラッグして横幅を変える（右端は動かさない）。3つのウインドウの幅は連動する
+function setupPanelResize(panel) {
+    const handle = panel.querySelector('.panel-resize-handle');
+    if (!handle) return;
+    let drag = null;
+    handle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = panel.getBoundingClientRect();
+        drag = {
+            startX: e.clientX,
+            startWidth: rect.width,
+            // 取り出しているウインドウは右端の位置を覚えておく
+            rights: DOCK_PANEL_IDS.map(id => document.getElementById(id))
+                .filter(p => p && p.classList.contains('floating'))
+                .map(p => [p, p.getBoundingClientRect().right])
+        };
+        panel.classList.add('resizing');
+        handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const maxWidth = Math.max(PANEL_MIN_WIDTH, window.innerWidth - 40);
+        const width = Math.round(Math.min(maxWidth, Math.max(PANEL_MIN_WIDTH, drag.startWidth + (drag.startX - e.clientX))));
+        dockWidth = width;
+        drag.rights.forEach(([p, right]) => {
+            p.style.width = `${width}px`;
+            p.style.left = `${right - width}px`;
+        });
+        applyDockWidths();
+    });
+    const end = (e) => {
+        if (!drag) return;
+        drag = null;
+        panel.classList.remove('resizing');
+        try { handle.releasePointerCapture(e.pointerId); } catch (err) { /* 無視 */ }
+    };
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
 }
 
 function updateFooterHeightVar() {
@@ -434,9 +544,21 @@ function updateFooterHeightVar() {
 window.addEventListener('resize', updateFooterHeightVar);
 window.addEventListener('DOMContentLoaded', () => {
     updateFooterHeightVar();
+    ['results-panel', ...GRAPH_PANEL_IDS].forEach(id => {
+        const panel = document.getElementById(id);
+        if (panel) setupPanelResize(panel);
+    });
+    document.querySelectorAll('.dock-layout-btns button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            setDockLayout(btn.dataset.dockLayout);
+            if (typeof audio !== 'undefined') audio.playClick();
+        });
+    });
+    setDockLayout('column');
     document.querySelectorAll('#results-dock > .results-panel').forEach(panel => {
         new MutationObserver(() => {
             if (!panel.classList.contains('show') && panel.classList.contains('floating')) redockPanel(panel);
+            updateDockLayoutButtons(); // 開いているウインドウの数で絵を変える
         }).observe(panel, { attributes: true, attributeFilter: ['class'] });
     });
     // パネルの幅が変わったらグラフを描き直す
@@ -1999,6 +2121,9 @@ function forceStopSimulation() {
 
 function toggleSimulation() {
     isSimulating = !isSimulating;
+    // 開始・停止のたびに一時停止を解除し、時計の針を12時に戻す
+    setTimePaused(false);
+    setClockHandAngle(0);
     
     if (isSimulating) {
         audio.playGlocken3(); // 鉄琴の3連音
@@ -2772,8 +2897,52 @@ function updateTimeScaleDisplay() {
         const percent = (val - min) / (max - min);
         // つまみの幅(34px)の半分(17px)を基準に、可動範囲内で計算
         timeScaleVal.style.left = `calc(17px + ${percent} * (100% - 34px))`;
+        const clock = document.getElementById('time-scale-clock');
+        if (clock) clock.style.left = `calc(17px + ${percent} * (100% - 34px))`;
     }
 }
+
+// 速度スライダーの時計: 再生中は長針が回る（シミュレーション内の時間 2 秒で1回転）。
+// 短針は12時から始まり、長針が1周するごとに30°進む（本物の時計と同じ比率）
+const CLOCK_DEG_PER_SIM_SEC = 180;
+let clockHandAngle = 0; // 長針の回転の累計 [度]（360で割らない）
+let isTimePaused = false; // 時計をダブルクリックで一時停止（速度の倍率はそのまま）
+function setClockHandAngle(angle) {
+    clockHandAngle = angle;
+    const hand = document.getElementById('time-scale-clock-hand');
+    if (hand) hand.setAttribute('transform', `rotate(${angle % 360} 12 12)`);
+    const shortHand = document.getElementById('time-scale-clock-short-hand');
+    if (shortHand) shortHand.setAttribute('transform', `rotate(${(angle / 12) % 360} 12 12)`);
+}
+function setTimePaused(paused) {
+    isTimePaused = paused;
+    document.body.classList.toggle('time-paused', paused); // 時計の色を反転
+}
+
+// 時計のダブルクリック（スマホはダブルタップ）で一時停止・再開
+(function setupClockDoubleTap() {
+    const box = document.querySelector('.time-scale-box');
+    const clock = document.getElementById('time-scale-clock');
+    if (!box || !clock) return;
+    let lastTap = 0;
+    box.addEventListener('pointerdown', (e) => {
+        const r = clock.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        if (dx * dx + dy * dy > 22 * 22) { lastTap = 0; return; } // 時計の上だけ
+        const now = performance.now();
+        if (now - lastTap < 350) {
+            lastTap = 0;
+            e.preventDefault();
+            e.stopPropagation();
+            if (!isSimulating) return;
+            setTimePaused(!isTimePaused);
+            if (isTimePaused) audio.playChimeOff(); else audio.playChime();
+        } else {
+            lastTap = now;
+        }
+    }, { capture: true });
+})();
 
 timeScaleSlider.addEventListener('input', updateTimeScaleDisplay);
 
@@ -2836,10 +3005,12 @@ function startAnimation() {
         if (dt > 0.05 * timeScale) dt = 0.05 * timeScale;
         
         // Negative or zero dt causes steady-state evaluation which destroys transient history
-        if (dt <= 0) {
+        // 一時停止中は時間を進めない（解析・粒・グラフ・時計の針をすべて止める）
+        if (dt <= 0 || isTimePaused) {
             animId = requestAnimationFrame(loop);
             return;
         }
+        if (isSimulating) setClockHandAngle(clockHandAngle + dt * CLOCK_DEG_PER_SIM_SEC);
         
         if (isSimulating && activeNetlist) {
             const res = applyGroundOffset(simulator.solve(activeNetlist, dt));
@@ -4596,7 +4767,7 @@ let dragStartX, dragStartY, initialPanelX, initialPanelY;
 if (resultsHeader && resultsPanel) {
     resultsPanel.addEventListener('pointerdown', () => bringToFront(resultsPanel));
     resultsHeader.addEventListener('pointerdown', (e) => {
-        if (e.target.id === 'close-results-btn') return;
+        if (e.target.id === 'close-results-btn' || e.target.closest('button')) return;
         isDraggingResults = true;
         undockPanel(resultsPanel);
         dragStartX = e.clientX;

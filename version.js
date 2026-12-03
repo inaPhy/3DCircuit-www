@@ -1,9 +1,9 @@
 (function exposeVersion(globalScope) {
     globalScope.APP_VERSION = Object.freeze({
-        number: '3.02',
+        number: '3.03',
         date: '2026/12/03',
         storageFormat: '1.3',
-        cache: '3.02.0'
+        cache: '3.03.5'
     });
 
     if (!globalScope.document) return;

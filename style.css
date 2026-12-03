@@ -25,7 +25,6 @@
     --inner-fill: transparent;
     --slider-track: rgba(255, 255, 255, 0.4);
     --slider-thumb-img: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='white' stroke-width='2' fill='%23222222' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cpolyline points='12 6 12 12 15 15'%3E%3C/polyline%3E%3C/svg%3E");
-    --slider-thumb-img-v: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='white' stroke-width='2' fill='%23222222' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(90 12 12)'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cpolyline points='12 6 12 12 15 15'%3E%3C/polyline%3E%3C/g%3E%3C/svg%3E");
     --comp-slider-thumb-img: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='white' stroke-width='2' fill='%23222222' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cpath d='M 7 12 L 17 12 M 7 12 L 10 9 M 7 12 L 10 15 M 17 12 L 14 9 M 17 12 L 14 15'/%3E%3C/svg%3E");
     --graph-inner-bg: rgba(0,0,0,0.3);
     --graph-grid: rgba(255,255,255,0.05);
@@ -60,7 +59,6 @@
     --inner-fill: #ffffff;
     --slider-track: #333333;
     --slider-thumb-img: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23333333' stroke-width='2' fill='white' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cpolyline points='12 6 12 12 15 15'%3E%3C/polyline%3E%3C/svg%3E");
-    --slider-thumb-img-v: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23333333' stroke-width='2' fill='white' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(90 12 12)'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cpolyline points='12 6 12 12 15 15'%3E%3C/polyline%3E%3C/g%3E%3C/svg%3E");
     --comp-slider-thumb-img: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23333333' stroke-width='2' fill='white' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cpath d='M 7 12 L 17 12 M 7 12 L 10 9 M 7 12 L 10 15 M 17 12 L 14 9 M 17 12 L 14 15'/%3E%3C/svg%3E");
 }
 
@@ -280,15 +278,12 @@ body {
     height: 34px !important;
     border-radius: 50% !important;
     background-color: transparent !important;
-    background-image: var(--slider-thumb-img) !important;
+    background-image: none !important; /* 時計は #time-scale-clock を重ねて描く */
     background-size: contain !important;
     cursor: pointer !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
     transition: transform 0.1s !important;
     margin-top: -15px !important;
-}
-#time-scale-slider::-webkit-slider-thumb:hover {
-    transform: scale(1.1) !important;
 }
 #time-scale-slider::-moz-range-track {
     width: 100% !important;
@@ -302,16 +297,14 @@ body {
     height: 34px !important;
     border-radius: 50% !important;
     background-color: transparent !important;
-    background-image: var(--slider-thumb-img) !important;
+    background-image: none !important;
     background-size: contain !important;
     cursor: pointer !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
     transition: transform 0.1s !important;
     border: none !important;
 }
-#time-scale-slider::-moz-range-thumb:hover {
-    transform: scale(1.1) !important;
-}
+
 
 /* パラメータ編集用スライダー */
 .file-btn {
@@ -1279,8 +1272,8 @@ input:checked ~ .carrier-thumb {
         display: flex;
     }
     /* グラフは少し低くする（index.html のインライン指定 180px を上書き） */
-    #voltage-graph-panel > div:nth-child(2),
-    #current-graph-panel > div:nth-child(2) {
+    #voltage-graph-panel > div:nth-child(3),
+    #current-graph-panel > div:nth-child(3) {
         height: 130px !important;
     }
 }
@@ -1375,11 +1368,9 @@ input:checked ~ .carrier-thumb {
         transform: translate(-50%, -50%) rotate(-90deg);
         touch-action: none; /* 上下ドラッグは main.js で処理する */
     }
-    #time-scale-slider::-webkit-slider-thumb {
-        background-image: var(--slider-thumb-img-v) !important;
-    }
-    #time-scale-slider::-moz-range-thumb {
-        background-image: var(--slider-thumb-img-v) !important;
+    /* スライダーごと -90° 回しているので、時計は +90° 戻して正立させる */
+    .time-scale-box .time-scale-clock {
+        transform: translate(-50%, -50%) rotate(90deg);
     }
     #time-scale-slider {
         margin-top: 0 !important;
@@ -1426,8 +1417,8 @@ input:checked ~ .carrier-thumb {
     .graph-mode-toggle {
         display: flex;
     }
-    #voltage-graph-panel > div:nth-child(2),
-    #current-graph-panel > div:nth-child(2) {
+    #voltage-graph-panel > div:nth-child(3),
+    #current-graph-panel > div:nth-child(3) {
         height: 130px !important;
     }
 
@@ -1549,4 +1540,143 @@ body.negative-carrier #charge-per-particle-slider {
     background: var(--carrier-color);
     border: 2px solid #ffffff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* 結果・グラフの並べ方ボタンと横幅変更のつまみ（PC画面だけ） */
+.dock-layout-btns {
+    display: none;
+    margin-left: auto;
+    margin-right: 8px;
+    gap: 3px;
+}
+.dock-layout-btns button {
+    width: 26px;
+    height: 24px;
+    padding: 3px;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 5px;
+    background: #ffffff;
+    color: #666666;
+    cursor: pointer;
+}
+.dock-layout-btns button:hover {
+    background: #f1f3f5;
+}
+.dock-layout-btns button.active {
+    background: #495057;
+    border-color: #495057;
+    color: #ffffff;
+}
+.dock-layout-btns svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+.panel-resize-handle {
+    display: none;
+}
+
+/* PC画面（横長で高さが十分あるとき） */
+@media (orientation: landscape) and (min-height: 501px) {
+    .dock-layout-btns {
+        display: flex;
+    }
+    .panel-resize-handle {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 8px;
+        cursor: ew-resize;
+        z-index: 5;
+        border-radius: 12px 0 0 12px;
+    }
+    .panel-resize-handle:hover,
+    .results-panel.resizing > .panel-resize-handle {
+        background: rgba(0, 0, 0, 0.08);
+    }
+    .results-panel.resizing {
+        user-select: none;
+    }
+
+    /* 縦並び: 画面の右側に、解析結果・電圧・電流を上から積む */
+    .results-dock.dock-column {
+        left: auto;
+        right: 10px;
+        top: calc(var(--toolbar-h, 70px) + 8px);
+        bottom: calc(var(--footer-h, 80px) + 10px);
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .results-dock.dock-column > .results-panel:not(.floating) {
+        flex: 0 0 auto;
+        width: 460px;
+        max-height: none;
+    }
+    .results-dock.dock-column > #results-panel:not(.floating) {
+        flex: 0 1 auto; /* 高さが足りないときは解析結果を縮めてスクロール */
+        min-height: 80px;
+        overflow-y: auto;
+    }
+    .results-dock.dock-column #voltage-graph-panel > div:nth-child(3),
+    .results-dock.dock-column #current-graph-panel > div:nth-child(3) {
+        height: 150px !important;
+    }
+
+    /* 横並びで幅を変えたパネルは、その幅のまま右に寄せる */
+    .results-dock:not(.dock-column) {
+        justify-content: flex-end;
+    }
+    .results-dock:not(.dock-column) > .results-panel.has-width:not(.floating) {
+        flex: 0 0 auto;
+    }
+}
+
+/* 速度スライダーの時計（つまみの上に重ねる）。ダークモード: 黒地に白、ライトモード: 白地に黒 */
+:root {
+    --clock-face: #222222;
+    --clock-ink: #ffffff;
+}
+:root.light-mode {
+    --clock-face: #ffffff;
+    --clock-ink: #333333;
+}
+.time-scale-box {
+    user-select: none;
+    -webkit-user-select: none;
+}
+.time-scale-clock {
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    width: 34px;
+    height: 34px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 15;
+    overflow: visible;
+}
+.time-scale-clock .clock-face {
+    fill: var(--clock-face);
+    stroke: var(--clock-ink);
+    stroke-width: 2;
+}
+.time-scale-clock .clock-hand {
+    stroke: var(--clock-ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+/* 一時停止中は色を反転 */
+body.time-paused .time-scale-clock .clock-face {
+    fill: var(--clock-ink);
+    stroke: var(--clock-face);
+}
+body.time-paused .time-scale-clock .clock-hand {
+    stroke: var(--clock-face);
 }

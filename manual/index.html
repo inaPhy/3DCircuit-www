@@ -12,7 +12,7 @@
 
     <header>
         <h1>3D Circuit www</h1>
-        <p>Version <span data-app-version>3.02</span> ユーザーズマニュアル</p>
+        <p>Version <span data-app-version>3.03</span> ユーザーズマニュアル</p>
         <a class="app-link" href="../">アプリに戻る</a>
     </header>
 
@@ -102,6 +102,17 @@
         <!-- 5. アップデート履歴 -->
         <div class="card">
             <h2>5. アップデート履歴</h2>
+            <details class="history-item">
+                <summary class="history-ver">Ver 3.03 (2026/12/03)</summary>
+                <ul>
+                    <li><b>変更</b>：PC画面では、解析結果・電圧グラフ・電流グラフを画面の右側に縦に並べるようにしました。</li>
+                    <li><b>追加</b>：解析結果・グラフの×の左に、縦並び・横並びを切り替えるボタンを追加しました（PC画面）。ボタンの絵は開いているウインドウの数（2つなら「日」、3つなら「目」の形）になります。押すとウインドウは既定の大きさで並び直します。ウインドウを自由に動かしている間は、どちらのボタンも選択中になりません。</li>
+                    <li><b>追加</b>：ウインドウの左端をドラッグすると横幅を変えられるようにしました（PC画面）。解析結果・電圧グラフ・電流グラフの3つは同じ幅で連動します。</li>
+                    <li><b>追加</b>：速度スライダーの時計は、再生中に針が回るようにしました。長針はシミュレーション内の 2 秒で1回転し、短針は12時から始まって長針が1周するごとに30°進みます。</li>
+                    <li><b>追加</b>：時計をダブルクリック（スマホはダブルタップ）すると時間が一時停止し、もう一度で再開します。速度の倍率はそのままで、止めている間は時計の色が反転します。</li>
+                    <li><b>変更</b>：速度スライダーの下限を 0.05 倍にし（左端で止まらないように）、左側の表示を「stop」から「slow」にしました。</li>
+                </ul>
+            </details>
             <details class="history-item">
                 <summary class="history-ver">Ver 3.02 (2026/12/03)</summary>
                 <ul>
@@ -315,7 +326,7 @@
         </div>
 
         <footer>
-            <p>&copy; 2026 Atsushi Inagaki. Version <span data-app-version>3.02</span></p>
+            <p>&copy; 2026 Atsushi Inagaki. Version <span data-app-version>3.03</span></p>
         </footer>
 
     <script src="../version.js"></script>
