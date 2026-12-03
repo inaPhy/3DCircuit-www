@@ -401,13 +401,22 @@ const bringToFront = (panel) => {
 };
 
 // 結果表示エリアから取り出して、ドラッグで自由に動かせる状態にする
+const GRAPH_PANEL_IDS = ['voltage-graph-panel', 'current-graph-panel'];
 function undockPanel(panel) {
     if (panel.classList.contains('floating')) return;
     const rect = panel.getBoundingClientRect();
+    let width = rect.width;
+    // 電圧と電流のグラフは、縦に並べて位相を比べられるよう、取り出したときの横幅をそろえる
+    if (GRAPH_PANEL_IDS.includes(panel.id)) {
+        const other = document.getElementById(GRAPH_PANEL_IDS.find(id => id !== panel.id));
+        if (other && other.classList.contains('floating') && other.style.width) {
+            width = parseFloat(other.style.width);
+        }
+    }
     panel.classList.add('floating');
     panel.style.left = `${rect.left}px`;
     panel.style.top = `${rect.top}px`;
-    panel.style.width = `${rect.width}px`;
+    panel.style.width = `${width}px`;
 }
 
 // 閉じたパネルは次に開くとき結果表示エリアに戻す
@@ -1593,7 +1602,14 @@ function setupEventListeners() {
         });
         header.addEventListener('pointermove', (e) => {
             if (isDragging) {
-                panel.style.left = `${initX + (e.clientX - startX)}px`;
+                let left = initX + (e.clientX - startX);
+                // もう一方のグラフの左端に近づいたら吸い付けて、縦に並べたとき時間軸がそろうようにする
+                const other = document.getElementById(GRAPH_PANEL_IDS.find(id => id !== panel.id));
+                if (other && other.classList.contains('show') && other.classList.contains('floating')) {
+                    const otherLeft = other.getBoundingClientRect().left;
+                    if (Math.abs(left - otherLeft) < 16) left = otherLeft;
+                }
+                panel.style.left = `${left}px`;
                 panel.style.top = `${initY + (e.clientY - startY)}px`;
                 panel.style.right = 'auto';
             }
