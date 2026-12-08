@@ -393,6 +393,54 @@ async function copyCircuitLink(button) {
     audio.playClick();
 }
 
+// 回路のリンクのQRコードを作って表示する（lib/qrcode.min.js を使う。サーバーには送らない）
+function makeQrPng(text) {
+    if (typeof qrcode !== 'function') throw new Error('QRコードの部品を読み込めませんでした。');
+    let qr = null;
+    // 読み取りやすさ優先で誤り訂正 M。入りきらないときは L にする
+    for (const level of ['M', 'L']) {
+        try {
+            qr = qrcode(0, level);
+            qr.addData(text, 'Byte');
+            qr.make();
+            break;
+        } catch (err) {
+            qr = null;
+        }
+    }
+    if (!qr) throw new Error('回路が大きすぎてQRコードにできません。リンクをコピーして配ってください。');
+    const count = qr.getModuleCount();
+    const quiet = 4;                                     // まわりの余白（4マス）
+    const cell = Math.max(4, Math.floor(1000 / (count + quiet * 2)));
+    const size = (count + quiet * 2) * cell;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+        }
+    }
+    return canvas.toDataURL('image/png');
+}
+
+async function showCircuitQr() {
+    let link;
+    try {
+        link = await buildCircuitLink();
+        document.getElementById('qr-image').src = makeQrPng(link);
+    } catch (err) {
+        alert(err.message);
+        return;
+    }
+    document.getElementById('qr-modal').style.display = 'flex';
+    audio.playClick();
+}
+
 // パネルの重なり順管理
 let topZIndex = 2000;
 const bringToFront = (panel) => {
@@ -1944,6 +1992,30 @@ function setupEventListeners() {
 
     const copyLinkBtn = document.getElementById('copy-link-btn');
     if (copyLinkBtn) copyLinkBtn.addEventListener('click', () => copyCircuitLink(copyLinkBtn));
+
+    // 回路のリンクをQRコードで表示（黒板に映す・画像を保存してプリントに貼る）
+    const qrLinkBtn = document.getElementById('qr-link-btn');
+    const qrModal = document.getElementById('qr-modal');
+    if (qrLinkBtn && qrModal) {
+        const closeQr = () => { qrModal.style.display = 'none'; };
+        qrLinkBtn.addEventListener('click', () => showCircuitQr());
+        document.getElementById('qr-close-btn').addEventListener('click', closeQr);
+        qrModal.addEventListener('click', (e) => { if (e.target === qrModal) closeQr(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && qrModal.style.display === 'flex') closeQr();
+        });
+        document.getElementById('qr-save-btn').addEventListener('click', () => {
+            const img = document.getElementById('qr-image');
+            if (!img.src) return;
+            const a = document.createElement('a');
+            a.href = img.src;
+            a.download = 'circuit-qr.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            audio.playClick();
+        });
+    }
 
     const loadBtnTrigger = document.getElementById('load-btn-trigger');
     const loadFileInput = document.getElementById('load-file-input');

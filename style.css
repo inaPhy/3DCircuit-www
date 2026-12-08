@@ -1680,3 +1680,57 @@ body.time-paused .time-scale-clock .clock-face {
 body.time-paused .time-scale-clock .clock-hand {
     stroke: var(--clock-face);
 }
+
+/* 回路のリンクのコピーとQRコード */
+.link-share-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+.qr-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+}
+.qr-content {
+    max-width: 560px !important;
+    text-align: center;
+    background: #ffffff !important;
+    color: #333333 !important;
+}
+.qr-content h3 {
+    margin: 0 0 6px;
+    color: #333333;
+}
+.qr-hint {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: #555555;
+}
+.qr-box img {
+    display: block;
+    width: min(70vmin, 460px);
+    height: auto;
+    margin: 0 auto;
+    image-rendering: pixelated;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+.qr-btns {
+    justify-content: center !important;
+}
+.qr-btns button {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid #d0d4dc;
+    background: #ffffff;
+    color: #333333;
+    font-weight: bold;
+    cursor: pointer;
+}
+.qr-btns #qr-save-btn {
+    background: #4c6ef5;
+    border-color: #4c6ef5;
+    color: #ffffff;
+}

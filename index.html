@@ -252,8 +252,14 @@
                     <button id="load-btn-trigger" class="ok-button"
                         style="flex:1; padding: 8px; font-size: 13px; height: auto; background-color: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border);">開く</button>
                 </div>
-                <button id="copy-link-btn" class="ok-button"
-                    style="width:100%; margin-top:10px; padding: 8px; font-size: 13px; height: auto; background-color: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border);">回路のリンクをコピー</button>
+                <div class="link-share-row">
+                    <button id="copy-link-btn" class="ok-button"
+                        style="flex:1; padding: 8px; font-size: 13px; height: auto; background-color: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border);">回路のリンクをコピー</button>
+                    <button id="qr-link-btn" class="ok-button qr-btn" type="button" title="リンクのQRコードを表示" aria-label="リンクのQRコードを表示"
+                        style="padding: 8px 12px; font-size: 13px; height: auto; background-color: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border);">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm-6 2h2v2h-2zm4 0h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2z"/></svg>
+                        QR</button>
+                </div>
                 <input type="file" id="load-file-input" style="display: none;" accept=".json">
             </div>
 
@@ -308,7 +314,7 @@
 
             <div class="settings-app-info">
                 <a href="./manual/" target="_blank" rel="noopener">マニュアルを開く</a>
-                <p>Version <span data-app-version>3.03</span></p>
+                <p>Version <span data-app-version>3.04</span></p>
                 <p>&copy; 2026 Atsushi Inagaki.</p>
             </div>
         </div>
@@ -487,6 +493,19 @@
         </footer>
 
         <!-- パラメータ編集ダイアログ -->
+        <!-- 回路のリンクのQRコード -->
+        <div id="qr-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+            <div class="modal-content qr-content">
+                <h3 id="qr-modal-title">回路のQRコード</h3>
+                <p class="qr-hint">スマホやタブレットのカメラで読み取ると、この回路と設定で開きます。</p>
+                <div class="qr-box"><img id="qr-image" alt="回路のリンクのQRコード"></div>
+                <div class="modal-btns qr-btns">
+                    <button type="button" id="qr-save-btn">画像を保存</button>
+                    <button type="button" id="qr-close-btn">閉じる</button>
+                </div>
+            </div>
+        </div>
+
         <div id="param-modal" class="modal">
             <div class="modal-content" style="position: relative;">
                 <span id="modal-cancel"
@@ -921,6 +940,7 @@
     <script src="version.js"></script>
     <script src="lib/three.min.js"></script>
     <script src="lib/OrbitControls.js"></script>
+    <script src="lib/qrcode.min.js"></script>
     <script src="simulator.js"></script>
     <script src="simulator3d.js"></script>
     <script src="main.js"></script>

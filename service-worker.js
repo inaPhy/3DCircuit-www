@@ -13,6 +13,7 @@ const APP_SHELL = [
     './manifest.webmanifest',
     './lib/three.min.js',
     './lib/OrbitControls.js',
+    './lib/qrcode.min.js',
     './icons/app-icon-192.png',
     './icons/app-icon-512.png',
     './icons/app-icon-maskable-512.png',
@@ -52,14 +53,17 @@ self.addEventListener('fetch', event => {
         return;
     }
 
+    // アプリ自身のファイルはネットワーク優先（更新を1回の読み込みで反映）。
+    // サーバーに毎回確認し（no-cache）、つながらないときだけ保存しておいたものを使う（オフライン対応）
     event.respondWith(
-        caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+        fetch(requestUrl.href, { cache: 'no-cache', credentials: 'same-origin' }).then(response => {
             if (response.ok) {
                 const copy = response.clone();
                 caches.open(CACHE_VERSION).then(cache => cache.put(event.request, copy));
             }
             return response;
-        }).catch(() => {
+        }).catch(() => caches.match(event.request).then(cached => {
+            if (cached) return cached;
             if (event.request.mode === 'navigate') return caches.match('./index.html');
             throw new Error('Offline and resource is not cached.');
         }))

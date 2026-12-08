@@ -1,183 +1,594 @@
+/* 3D Circuit www マニュアル — ポップなデザイン
+   色はアプリの部品パネルの色に合わせている */
 :root {
-    --primary-color: #007bff;
-    --accent-color: #ff5c7c;
-    --bg-light: #f8f9fa;
-    --text-main: #333;
-    --text-sub: #666;
-    --card-bg: #ffffff;
-    --border-color: #e0e0e0;
+    --ink: #2b2d42;
+    --ink-sub: #5c6074;
+    --paper: #fffaf2;
+    --card: #ffffff;
+    --line: #2b2d42;
+
+    --pink: #ff6b9d;
+    --pink-soft: #ffe1ec;
+    --orange: #ff9f43;
+    --yellow: #ffd43b;
+    --yellow-soft: #fff6cc;
+    --green: #51cf66;
+    --green-soft: #e3fae7;
+    --cyan: #22b8cf;
+    --cyan-soft: #ddf8fc;
+    --blue: #4c6ef5;
+    --blue-soft: #e5eaff;
+    --purple: #9775fa;
+    --purple-soft: #efe9ff;
+
+    /* アプリの部品の色 */
+    --c-battery: #ff8c8c;
+    --c-resistor: #ffff8c;
+    --c-bulb: #cccccc;
+    --c-capacitor: #98fb98;
+    --c-inductor: #71ffff;
+    --c-voltmeter: #ffd700;
+    --c-ammeter: #0099ff;
+    --c-switch: #fffaf0;
+    --c-charge-pos: #ff1493;
+    --c-charge-neg: #5c5cff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
 }
 
 body {
     margin: 0;
-    font-family: 'Inter', 'Noto Sans JP', sans-serif;
-    line-height: 1.6;
-    color: var(--text-main);
-    background-color: var(--bg-light);
+    font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Noto Sans JP', sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(255, 107, 157, 0.14) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
 }
 
-header {
-    background: linear-gradient(135deg, #1a1a1a, #333);
-    color: white;
-    padding: 60px 20px;
+b,
+strong {
+    font-weight: 800;
+}
+
+/* ---------- ヘッダー ---------- */
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: 56px 20px 60px;
     text-align: center;
+    color: #ffffff;
+    background: var(--pink);
 }
 
-header h1 {
+
+.hero-inner {
+    position: relative;
+}
+
+.hero h1 {
     margin: 0;
-    font-size: 2.5rem;
-    letter-spacing: 2px;
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-shadow: 3px 3px 0 rgba(43, 45, 66, 0.25);
 }
 
-header p {
-    opacity: 0.8;
+.hero .subtitle {
+    margin: 6px 0 0;
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.badge {
+    display: inline-block;
     margin-top: 10px;
+    padding: 2px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--pink);
+    font-weight: 800;
+    font-size: 0.9rem;
 }
 
 .app-link {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 10px 22px;
-    color: #fff;
-    background: var(--primary-color);
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 12px 28px;
+    color: var(--ink);
+    background: #ffffff;
+    border: 3px solid var(--line);
     border-radius: 999px;
-    font-weight: bold;
+    font-weight: 800;
     text-decoration: none;
-    transition: background-color 0.2s, transform 0.2s;
+    box-shadow: 4px 4px 0 var(--line);
+    transition: transform 0.15s, box-shadow 0.15s;
 }
 
 .app-link:hover,
 .app-link:focus-visible {
-    background: #0069d9;
-    transform: translateY(-1px);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--line);
 }
 
-.app-link:focus-visible {
-    outline: 3px solid rgba(255, 255, 255, 0.75);
-    outline-offset: 3px;
+.app-link:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--line);
 }
 
+/* ---------- 目次 ---------- */
+.toc {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(255, 250, 242, 0.94);
+    backdrop-filter: blur(6px);
+    border-bottom: 3px solid var(--line);
+}
+
+/* 全部の項目が見えるように折り返す */
+.toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 8px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    list-style: none;
+}
+
+.toc a {
+    display: block;
+    padding: 4px 14px;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.toc a:hover,
+.toc a:focus-visible {
+    background: var(--yellow);
+}
+
+/* ---------- 本文 ---------- */
 .container {
-    max-width: 900px;
-    margin: -40px auto 40px;
-    padding: 0 20px;
+    max-width: 980px;
+    margin: 28px auto 0;
+    padding: 0 16px 24px;
+    position: relative;
 }
 
 .card {
-    background: var(--card-bg);
-    border-radius: 12px;
-    padding: 40px;
-    margin-bottom: 30px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    border: 1px solid var(--border-color);
+    --theme: var(--pink);
+    --theme-soft: var(--pink-soft);
+    background: var(--card);
+    border: 3px solid var(--line);
+    border-radius: 26px;
+    padding: 32px 36px;
+    margin-bottom: 32px;
+    box-shadow: 7px 7px 0 var(--theme);
 }
 
-h2 {
-    color: var(--primary-color);
-    border-bottom: 2px solid var(--primary-color);
-    padding-bottom: 10px;
-    margin-top: 0;
+.card.t-yellow { --theme: var(--yellow); --theme-soft: var(--yellow-soft); }
+.card.t-green { --theme: var(--green); --theme-soft: var(--green-soft); }
+.card.t-cyan { --theme: var(--cyan); --theme-soft: var(--cyan-soft); }
+.card.t-blue { --theme: var(--blue); --theme-soft: var(--blue-soft); }
+.card.t-purple { --theme: var(--purple); --theme-soft: var(--purple-soft); }
+.card.t-orange { --theme: var(--orange); --theme-soft: #ffeedd; }
+
+.card h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.sec-num {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+    background: var(--theme);
+    color: var(--ink);
+    font-size: 1.35rem;
+    font-weight: 800;
+    transform: rotate(-6deg);
+}
+
+.lead {
+    margin: 0 0 16px;
+    color: var(--ink-sub);
+    font-weight: 500;
+}
+
+/* 手順（図と説明を横並び、スマホでは縦並び） */
+.step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+    padding: 22px 0;
+    border-top: 2px dashed #e2e2ea;
+}
+
+.step:first-of-type {
+    border-top: none;
+}
+
+.step.wide {
+    grid-template-columns: 1fr;
+}
+
+.step h3 {
     display: flex;
     align-items: center;
     gap: 10px;
-}
-
-.step-box {
-    margin-bottom: 30px;
-}
-
-.step-box p, 
-.step-box ul {
-    padding-left: 38px;
-    margin: 10px 0;
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+    font-weight: 800;
 }
 
 .step-num {
-    background: var(--primary-color);
-    color: white;
-    width: 28px;
-    height: 28px;
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 0.9rem;
-    margin-right: 10px;
-    vertical-align: middle;
+    border: 2.5px solid var(--line);
+    background: var(--theme-soft);
+    font-weight: 800;
+    font-size: 0.95rem;
 }
 
-h3 {
-    margin-top: 0;
-    margin-bottom: 10px;
-    color: #444;
-    display: flex;
-    align-items: center;
+.step p,
+.step ul {
+    margin: 6px 0;
 }
 
-.step-content {
-    flex: 1;
+.step ul {
+    padding-left: 1.3em;
 }
 
-.tip {
-    background: #e7f3ff;
-    border-left: 4px solid var(--primary-color);
-    padding: 15px;
-    margin: 20px 0;
-    border-radius: 4px;
+/* 図 */
+.fig {
+    margin: 0;
+    padding: 14px;
+    background: var(--theme-soft);
+    border: 2.5px solid var(--line);
+    border-radius: 20px;
 }
 
-.important {
-    background: #fff0f3;
-    border-left: 4px solid var(--accent-color);
-    padding: 15px;
-    margin: 20px 0;
-    border-radius: 4px;
+/* 小さな図は幅をしぼって中央に */
+.fig.narrow {
+    max-width: 460px;
+    margin: 0 auto;
 }
 
-.img-placeholder {
+.fig svg {
+    display: block;
     width: 100%;
-    height: 300px;
-    background: #eee;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #999;
-    margin: 20px 0;
-    border: 2px dashed #ccc;
+    height: auto;
 }
 
-footer {
+.fig figcaption {
+    margin-top: 8px;
     text-align: center;
-    padding: 40px;
-    color: var(--text-sub);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink-sub);
+}
+
+/* 図の中の文字・線（SVG） */
+.fig text {
+    font-family: inherit;
+    fill: var(--ink);
+}
+
+.fig .lbl {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.fig .lbl-s {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.fig .lbl-w {
+    fill: #ffffff;
+}
+
+.fig .callout circle {
+    fill: var(--pink);
+    stroke: var(--line);
+    stroke-width: 2;
+}
+
+.fig .callout text {
+    fill: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+.fig .leader {
+    stroke: var(--pink);
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
+    fill: none;
+}
+
+.fig .arrow {
+    stroke: var(--pink);
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* 図の番号の説明（凡例） */
+.legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.legend li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.legend .n {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-top: 2px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--pink);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+/* ポイント・ヒント */
+.point {
+    position: relative;
+    margin: 18px 0 4px;
+    padding: 14px 18px 14px 18px;
+    border: 2.5px solid var(--line);
+    border-radius: 16px;
+    background: var(--yellow-soft);
+}
+
+.point::before {
+    content: "ポイント";
+    position: absolute;
+    top: -14px;
+    left: 16px;
+    padding: 0 10px;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    background: var(--yellow);
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.point.tip::before {
+    content: "先生へ";
+    background: var(--cyan);
+}
+
+.point p {
+    margin: 4px 0;
+}
+
+/* 表示ボタンなどの一覧 */
+.btn-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.btn-list li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border: 2.5px solid var(--line);
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+.btn-list svg {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+}
+
+.btn-list b {
+    display: block;
+    line-height: 1.3;
+}
+
+.btn-list span {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--ink-sub);
+    line-height: 1.5;
+}
+
+/* 表 */
+.table-wrap {
+    overflow-x: auto;
+    margin: 14px 0 0;
+    border: 2.5px solid var(--line);
+    border-radius: 16px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    background: #ffffff;
+}
+
+th,
+td {
+    padding: 9px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1.5px solid #ececf2;
+}
+
+th {
+    background: var(--theme-soft);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+code,
+kbd {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #f1f1f6;
+    font-family: 'Roboto Mono', ui-monospace, monospace;
+    font-size: 0.86em;
 }
 
 kbd {
-    background: #eee;
-    padding: 2px 6px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-    font-size: 0.9em;
+    border: 1.5px solid #c9c9d6;
+    border-bottom-width: 3px;
 }
 
-@media (max-width: 600px) {
-    header h1 {
-        font-size: 1.8rem;
+/* こだわりポイント */
+.fun-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fun-list li {
+    padding: 16px;
+    border: 2.5px solid var(--line);
+    border-radius: 18px;
+    background: var(--theme-soft);
+}
+
+.fun-list svg {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 6px;
+}
+
+.fun-list b {
+    display: block;
+    text-align: center;
+}
+
+.fun-list p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+}
+
+footer {
+    padding: 28px 16px 48px;
+    text-align: center;
+    color: var(--ink-sub);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+/* ---------- スマホ ---------- */
+@media (max-width: 720px) {
+    .hero {
+        padding: 40px 16px 76px;
+    }
+
+    .hero h1 {
+        font-size: 2.1rem;
     }
 
     .card {
-        padding: 20px;
+        padding: 22px 18px;
+        border-radius: 22px;
+        box-shadow: 5px 5px 0 var(--theme);
+    }
+
+    .card h2 {
+        font-size: 1.3rem;
+    }
+
+    .sec-num {
+        width: 40px;
+        height: 40px;
+        font-size: 1.15rem;
+    }
+
+    .step {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .legend,
+    .btn-list,
+    .fun-list {
+        grid-template-columns: 1fr;
     }
 }
-/* アップデート履歴スタイル（各バージョンは折りたたみ。見出しを押すと開く） */
+
+@media (min-width: 721px) and (max-width: 900px) {
+    .btn-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------- アップデート履歴（各バージョンは折りたたみ。見出しを押すと開く） ---------- */
 .history-item {
     margin-bottom: 10px;
     padding-bottom: 10px;
-    border-bottom: 1px dashed var(--border-color);
+    border-bottom: 2px dashed #e2e2ea;
 }
 
 .history-item:last-child {
@@ -190,13 +601,13 @@ kbd {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-weight: bold;
-    font-size: 1.1rem;
-    color: var(--text-main);
-    background: #f0f0f0;
-    padding: 4px 12px;
-    border-radius: 4px;
     width: fit-content;
+    padding: 4px 14px;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    background: #ffffff;
+    font-weight: 800;
+    font-size: 1rem;
     cursor: pointer;
     list-style: none;
     user-select: none;
@@ -222,20 +633,175 @@ kbd {
 }
 
 .history-ver:hover {
-    background: #e4e4e4;
+    background: var(--theme-soft);
 }
 
 .history-item[open] > .history-ver {
     margin-bottom: 10px;
+    background: var(--theme-soft);
 }
 
 .history-item ul {
     margin: 0;
-    padding-left: 20px;
-    font-size: 0.95rem;
-    color: var(--text-sub);
+    padding-left: 22px;
+    font-size: 0.94rem;
+    color: var(--ink-sub);
 }
 
 .history-item li {
     margin-bottom: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .app-link,
+    .history-ver::before {
+        transition: none;
+    }
+}
+
+/* ヘッダーに散らした部品のタイル */
+.hero-tile {
+    position: absolute;
+    opacity: 0.95;
+    filter: drop-shadow(3px 3px 0 rgba(43, 45, 66, 0.25));
+    pointer-events: none;
+}
+
+@media (max-width: 720px) {
+    .hero-tile {
+        opacity: 0.6;
+        scale: 0.7;
+    }
+
+    .hero-tile.pc-only {
+        display: none;
+    }
+
+    /* スマホではもくじを固定しない（折り返して高くなるため） */
+    .toc {
+        position: static;
+    }
+
+    html {
+        scroll-padding-top: 8px;
+    }
+}
+
+/* ---------- 案内役のキャラクター（イナプリ解答解説と同じキャラクター） ---------- */
+/* 画像はもともと右を向いて指さしているので、キャラクターを左、吹き出しを右に置く */
+.say {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 6px 0 18px;
+}
+
+.say > img {
+    flex: none;
+    width: auto;
+    height: 84px;
+}
+
+.say .bubble {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 12px 18px;
+    border: 2.5px solid var(--line);
+    border-radius: 18px;
+    background: var(--theme-soft);
+    font-weight: 500;
+}
+
+.say .bubble p {
+    margin: 0;
+}
+
+/* 吹き出しのしっぽ（枠線の三角＋中の三角）。指先の高さに合わせる */
+.say .bubble::before,
+.say .bubble::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    border-style: solid;
+    border-color: transparent;
+}
+
+.say .bubble::before {
+    left: -15px;
+    margin-top: -9px;
+    border-width: 9px 15px 9px 0;
+    border-right-color: var(--line);
+}
+
+.say .bubble::after {
+    left: -10px;
+    margin-top: -7px;
+    border-width: 7px 11px 7px 0;
+    border-right-color: var(--theme-soft);
+}
+
+
+@media (max-width: 720px) {
+    .say {
+        gap: 12px;
+    }
+
+    .say > img {
+        height: 64px;
+    }
+
+    .say .bubble {
+        padding: 10px 14px;
+    }
+
+}
+
+/* とても狭い画面ではキャラクターを吹き出しの上に置く */
+@media (max-width: 360px) {
+    .say {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .say > img {
+        height: 54px;
+        margin-left: 10px;
+    }
+
+    .say .bubble {
+        align-self: stretch;
+    }
+
+    .say .bubble::before {
+        left: 22px;
+        top: -15px;
+        margin: 0;
+        border-width: 0 9px 15px 9px;
+        border-color: transparent transparent var(--line) transparent;
+    }
+
+    .say .bubble::after {
+        left: 24px;
+        top: -10px;
+        margin: 0;
+        border-width: 0 7px 11px 7px;
+        border-color: transparent transparent var(--theme-soft) transparent;
+    }
+}
+
+@media (max-width: 720px) {
+    .toc ul {
+        gap: 5px;
+        padding: 8px 10px;
+    }
+
+    .toc a {
+        padding: 2px 10px;
+        font-size: 0.78rem;
+    }
 }
