@@ -3,7 +3,7 @@
         number: '3.03',
         date: '2026/12/03',
         storageFormat: '1.3',
-        cache: '3.03.5'
+        cache: '3.03.6'
     });
 
     if (!globalScope.document) return;
